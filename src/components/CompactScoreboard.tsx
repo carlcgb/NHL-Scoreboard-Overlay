@@ -14,6 +14,8 @@ type Props = {
   periodLabel: string;
   showShots: boolean;
   showSeries: boolean;
+  /** Dark pill behind the strip so it stays readable over a camera (`panel=0` removes it). */
+  backdrop?: boolean;
 };
 
 /** Red light + GOAL chip fire only for this team's goals. */
@@ -34,17 +36,17 @@ function Team({
 }) {
   const abbrev = (
     <span
-      className="text-[11px] font-bold uppercase tracking-wide"
+      className="text-[22px] font-extrabold uppercase leading-none tracking-wide"
       style={{ color: getAbbrevTextColor(getTeamColors(team.abbrev)) }}
     >
       {team.abbrev}
     </span>
   );
   const score = (
-    <ScoreNumber value={team.score} pulse={goal} className="text-base" />
+    <ScoreNumber value={team.score} pulse={goal} className="text-[32px]" />
   );
   const sog = showShots ? (
-    <span className="font-mono text-[9px] text-slate-400">{team.sog}</span>
+    <span className="font-mono text-[15px] text-slate-300">{team.sog}</span>
   ) : null;
   const logo = (
     <LogoBlock
@@ -55,7 +57,7 @@ function Team({
   );
 
   return (
-    <div className="flex items-center gap-1">
+    <div className="flex items-center gap-2">
       {side === "away" ? (
         <>
           {logo}
@@ -81,6 +83,7 @@ function CompactScoreboardInner({
   periodLabel,
   showShots,
   showSeries,
+  backdrop = true,
 }: Props) {
   const clock = useGameClock(view);
   const ppClock = usePowerPlayClock(view);
@@ -106,7 +109,11 @@ function CompactScoreboardInner({
       animate={{ opacity: view.isFinal ? 0.75 : 1, y: 0 }}
       exit={{ opacity: 0, y: -6 }}
       transition={{ duration: 0.5 }}
-      className="relative flex w-fit max-w-full items-center gap-1.5 whitespace-nowrap px-1"
+      className={`relative flex w-fit max-w-full items-center gap-3 whitespace-nowrap ${
+        backdrop
+          ? "rounded-lg border border-white/10 bg-black/75 px-3 py-1.5 shadow-[0_4px_18px_rgba(0,0,0,0.55)]"
+          : "px-1"
+      }`}
       style={{ textShadow: TEXT_SHADOW }}
     >
       <AnimatePresence>
@@ -117,7 +124,7 @@ function CompactScoreboardInner({
             animate={{ opacity: [0.3, 0.8, 0.3] }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.8, repeat: Infinity, ease: "easeInOut" }}
-            className="pointer-events-none absolute -inset-x-3 -inset-y-2 rounded-full bg-red-600 blur-md"
+            className="pointer-events-none absolute -inset-x-3 -inset-y-2 rounded-xl bg-red-600 blur-md"
           />
         ) : null}
       </AnimatePresence>
@@ -130,7 +137,7 @@ function CompactScoreboardInner({
       />
 
       <span
-        className={`relative px-1 font-mono text-[11px] font-bold uppercase tabular-nums ${
+        className={`relative px-1.5 font-mono text-[20px] font-bold uppercase leading-none tabular-nums ${
           view.inIntermission ? "text-amber-200" : "text-slate-100"
         } ${live ? "clock-live" : ""}`}
       >
@@ -145,14 +152,14 @@ function CompactScoreboardInner({
       />
 
       {redLight ? (
-        <span className="relative rounded-sm bg-red-600 px-1 [text-shadow:none] text-[10px] font-black uppercase italic tracking-wider text-white">
+        <span className="relative rounded bg-red-600 px-2 py-0.5 [text-shadow:none] text-[18px] font-black uppercase italic leading-none tracking-wider text-white">
           Goal
         </span>
       ) : null}
 
       {showPP && st ? (
         <span
-          className="relative rounded-sm bg-yellow-400 px-1 [text-shadow:none] text-[10px] font-black uppercase tabular-nums text-slate-900"
+          className="relative rounded bg-yellow-400 px-2 py-0.5 [text-shadow:none] text-[18px] font-black uppercase leading-none tabular-nums text-slate-900"
           title="Power play"
         >
           PP {st.powerPlayAbbrev}
@@ -161,14 +168,14 @@ function CompactScoreboardInner({
       ) : null}
 
       {view.emptyNetSide ? (
-        <span className="relative rounded-sm bg-black/60 px-1 [text-shadow:none] text-[10px] font-bold uppercase text-amber-200">
+        <span className="relative rounded bg-black/60 px-2 py-0.5 [text-shadow:none] text-[18px] font-bold uppercase leading-none text-amber-200">
           EN{" "}
           {view.emptyNetSide === "home" ? view.home.abbrev : view.away.abbrev}
         </span>
       ) : null}
 
       {showSeries && view.seriesText ? (
-        <span className="relative text-[10px] font-medium uppercase tracking-wide text-slate-400">
+        <span className="relative text-[16px] font-semibold uppercase leading-none tracking-wide text-slate-300">
           {view.seriesText}
         </span>
       ) : null}
