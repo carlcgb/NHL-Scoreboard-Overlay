@@ -56,3 +56,12 @@ body[data-transparent="false"] {
 .clock-live {
   animation: clock-blink 2s ease-in-out infinite;
 }
+
+/* Compact red light: pulses only while mounted, removed outright when the goal ends. */
+@keyframes red-light-pulse {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 0.8; }
+}
+.red-light {
+  animation: red-light-pulse 0.8s ease-in-out infinite;
+}

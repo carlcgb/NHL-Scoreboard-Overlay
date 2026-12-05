@@ -132,6 +132,21 @@ export function useGameFeed({ gameId, mock, mockOnly }: UseGameFeedOptions) {
   const tickCount = useRef(0);
   const backoffMs = useRef(0);
   const prevScores = useRef<{ away: number; home: number } | null>(null);
+  /** Highest score seen per side: a stale feed copy that dips and comes back never fires a second goal. */
+  const highScores = useRef<{ away: number; home: number } | null>(null);
+  const goalTimer = useRef<number | null>(null);
+  /** One timer at a time: the goal state always ends 2.8 s after the last goal. */
+  const flashGoal = useCallback((side: "away" | "home") => {
+    setGoalSide(side);
+    if (goalTimer.current !== null) window.clearTimeout(goalTimer.current);
+    goalTimer.current = window.setTimeout(() => {
+      goalTimer.current = null;
+      setGoalSide(null);
+    }, 2800);
+  }, []);
+  useEffect(() => () => {
+    if (goalTimer.current !== null) window.clearTimeout(goalTimer.current);
+  }, []);
   const activeGameId = useRef(gameId);
 
   const mockView = useMemo(() => {
@@ -176,6 +191,7 @@ export function useGameFeed({ gameId, mock, mockOnly }: UseGameFeedOptions) {
     pbpCache.current = null;
     tickCount.current = 0;
     prevScores.current = null;
+    highScores.current = null;
     backoffMs.current = 0;
     activeGameId.current = gameId;
   }, [gameId]);
@@ -196,9 +212,8 @@ export function useGameFeed({ gameId, mock, mockOnly }: UseGameFeedOptions) {
           ? "home"
           : null;
     if (!side) return;
-    setGoalSide(side);
-    window.setTimeout(() => setGoalSide(null), 2800);
-  }, [mockOnly, mockView]);
+    flashGoal(side);
+  }, [mockOnly, mockView, flashGoal]);
 
   useEffect(() => {
     if (!gameId || mockOnly) return;
@@ -206,15 +221,15 @@ export function useGameFeed({ gameId, mock, mockOnly }: UseGameFeedOptions) {
     let cancelled = false;
 
     const pulseGoal = (merged: GameViewModel) => {
-      if (prevScores.current) {
-        if (merged.away.score > prevScores.current.away) {
-          setGoalSide("away");
-          window.setTimeout(() => setGoalSide(null), 2800);
-        } else if (merged.home.score > prevScores.current.home) {
-          setGoalSide("home");
-          window.setTimeout(() => setGoalSide(null), 2800);
-        }
+      const high = highScores.current;
+      if (high) {
+        if (merged.away.score > high.away) flashGoal("away");
+        else if (merged.home.score > high.home) flashGoal("home");
       }
+      highScores.current = {
+        away: Math.max(high?.away ?? 0, merged.away.score),
+        home: Math.max(high?.home ?? 0, merged.home.score),
+      };
       prevScores.current = {
         away: merged.away.score,
         home: merged.home.score,
@@ -251,7 +266,7 @@ export function useGameFeed({ gameId, mock, mockOnly }: UseGameFeedOptions) {
     return () => {
       cancelled = true;
     };
-  }, [gameId, fetchOnce, mock, mockOnly]);
+  }, [gameId, fetchOnce, mock, mockOnly, flashGoal]);
 
   return { view, error, goalSide };
 }
