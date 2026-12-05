@@ -45,7 +45,7 @@ export function LogoBlock({
     size === "vertical"
       ? "h-[4.5rem] w-[4.5rem] rounded-xl p-2 ring-2 ring-black/25 sm:h-[5.25rem] sm:w-[5.25rem]"
       : size === "compact"
-        ? "h-5 w-5 rounded p-px ring-1 ring-black/20"
+        ? "h-10 w-10 rounded-md p-0.5 ring-1 ring-black/20"
         : "h-12 w-12 rounded-xl p-1 shadow-md ring-1 ring-black/10";
 
   return (
@@ -54,7 +54,7 @@ export function LogoBlock({
     >
       {exhausted || !src ? (
         <span
-          className={`text-center font-black leading-tight text-slate-800 ${size === "vertical" ? "text-xs" : size === "compact" ? "text-[7px]" : "text-[10px]"}`}
+          className={`text-center font-black leading-tight text-slate-800 ${size === "vertical" ? "text-xs" : size === "compact" ? "text-[13px]" : "text-[10px]"}`}
         >
           {team.abbrev}
         </span>

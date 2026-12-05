@@ -58,6 +58,7 @@ function ScoreboardInner({ view, goalSide, options }: Props) {
         periodLabel={periodLabel}
         showShots={showShots}
         showSeries={showSeries}
+        backdrop={showPanel}
       />
     );
   }
