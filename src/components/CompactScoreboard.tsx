@@ -1,7 +1,7 @@
 "use client";
 
 import { memo } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import { useGameClock, usePowerPlayClock } from "@/hooks/useSmoothClock";
 import { ScoreNumber } from "./ScoreNumber";
 import { getTeamColors, getAbbrevTextColor } from "@/lib/team-colors";
@@ -116,18 +116,10 @@ function CompactScoreboardInner({
       }`}
       style={{ textShadow: TEXT_SHADOW }}
     >
-      <AnimatePresence>
-        {redLight ? (
-          <motion.div
-            key="red-light"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: [0.3, 0.8, 0.3] }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.8, repeat: Infinity, ease: "easeInOut" }}
-            className="pointer-events-none absolute -inset-x-3 -inset-y-2 rounded-xl bg-red-600 blur-md"
-          />
-        ) : null}
-      </AnimatePresence>
+      {/* Plain CSS, no exit animation: when OBS throttles a hidden source, a framer exit never finishes and the glow stayed on. */}
+      {redLight ? (
+        <div className="red-light pointer-events-none absolute -inset-x-3 -inset-y-2 rounded-xl bg-red-600 blur-md" />
+      ) : null}
 
       <Team
         team={view.away}
